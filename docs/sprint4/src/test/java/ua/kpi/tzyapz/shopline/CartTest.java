@@ -2,6 +2,7 @@ package ua.kpi.tzyapz.shopline;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -11,10 +12,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("ШопЛайн: бізнес-логіка кошика")
 class CartTest {
@@ -100,5 +103,95 @@ class CartTest {
                     () -> assertEquals(expectedQty, cart.qtyOf(SKU))
             );
         }
+    }
+
+    // ---------------------------------------------------------------------------------
+    // BL-40: removeItem, changeQty, subtotal, itemCount. Автор: Сидоров О. (задача №7)
+    // ---------------------------------------------------------------------------------
+
+    @DisplayName("BL-40: changeQty встановлює нову кількість у межах 1–99")
+    @ParameterizedTest(name = "BL-40: changeQty(5 → {0}) → qty {0}, subtotal {1}")
+    @CsvSource({"1, 10.00", "2, 20.00", "98, 980.00", "99, 990.00"})
+    void changeQtyWithinRangeIsApplied(int newQty, String expectedSubtotal) {
+        // Arrange
+        cart.addItem(SKU, NAME, PRICE, 5);
+
+        // Act
+        cart.changeQty(SKU, newQty);
+
+        // Assert
+        assertAll("changeQty " + newQty,
+                () -> assertEquals(newQty, cart.qtyOf(SKU)),
+                () -> assertEquals(newQty, cart.itemCount()),
+                () -> assertEquals(1, cart.items().size()),
+                () -> assertEquals(new BigDecimal(expectedSubtotal), cart.subtotal())
+        );
+    }
+
+    /*
+     * Межа BL-40 з обох боків: 0 і 100 мають відхилятися, кількість лишається 5.
+     * Набір "100" падає на v1: Cart.MAX_QTY = 100, тому 100 приймається.
+     * Той самий дефект, що й у BL-10 (кількість 100) — один звіт: Issue #__.
+     */
+    @DisplayName("BL-40: changeQty поза межами 1–99 — IllegalArgumentException, кількість не змінюється")
+    @ParameterizedTest(name = "BL-40: changeQty({0}) відхилено")
+    @ValueSource(ints = {-1, 0, 100})
+    void changeQtyOutOfRangeIsRejected(int invalidQty) {
+        // Arrange
+        cart.addItem(SKU, NAME, PRICE, 5);
+
+        // Act + Assert
+        assertThrows(IllegalArgumentException.class, () -> cart.changeQty(SKU, invalidQty));
+        assertEquals(5, cart.qtyOf(SKU));
+    }
+
+    @Test
+    @DisplayName("BL-40: removeItem і changeQty для відсутнього SKU — NoSuchElementException")
+    void operationsOnMissingSkuThrowNoSuchElement() {
+        // Arrange
+        cart.addItem(SKU, NAME, PRICE, 1);
+
+        // Act + Assert
+        assertAll("Відсутній SKU",
+                () -> assertThrows(NoSuchElementException.class, () -> cart.removeItem("NO-SUCH")),
+                () -> assertThrows(NoSuchElementException.class, () -> cart.changeQty("NO-SUCH", 1)),
+                () -> assertEquals(1, cart.qtyOf(SKU), "Наявний рядок не мав змінитися")
+        );
+    }
+
+    @Test
+    @DisplayName("BL-40: після видалення єдиного рядка кошик порожній — subtotal 0.00, itemCount 0")
+    void removingLastItemLeavesEmptyCart() {
+        // Arrange
+        cart.addItem(SKU, NAME, PRICE, 3);
+
+        // Act
+        cart.removeItem(SKU);
+
+        // Assert
+        assertAll("Порожній кошик",
+                () -> assertTrue(cart.items().isEmpty()),
+                () -> assertEquals(new BigDecimal("0.00"), cart.subtotal()),
+                () -> assertEquals(0, cart.itemCount())
+        );
+    }
+
+    @Test
+    @DisplayName("BL-40, BL-05: subtotal — сума «ціна × кількість» з округленням HALF_UP, itemCount — сума кількостей")
+    void subtotalAndItemCountSumAllLines() {
+        // Arrange: 10.005 → 10.01 × 3 = 30.03; 0.01 × 99 = 0.99; 1499.99 × 1 = 1499.99
+        cart.addItem("SKU-1", "Pliers", new BigDecimal("10.005"), 3);
+        cart.addItem("SKU-2", "Screw", new BigDecimal("0.01"), 99);
+        cart.addItem("SKU-3", "Drill", new BigDecimal("1499.99"), 1);
+
+        // Act
+        BigDecimal subtotal = cart.subtotal();
+        int count = cart.itemCount();
+
+        // Assert
+        assertAll("Підсумки кошика",
+                () -> assertEquals(new BigDecimal("1531.01"), subtotal),
+                () -> assertEquals(103, count)
+        );
     }
 }

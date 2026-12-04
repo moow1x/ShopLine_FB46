@@ -73,8 +73,9 @@ class PromoCodeApplyTest {
     @DisplayName("M20 | BL-70, BL-80: некоректні аргументи")
     @MethodSource("invalidApplyArguments")
     void applyRejectsInvalidArguments(String description, PromoCode promo,
-                                      LocalDate today, BigDecimal subtotal) {
-        assertThrows(IllegalArgumentException.class,
+                                      LocalDate today, BigDecimal subtotal,
+                                      Class<? extends Exception> expectedException) {
+        assertThrows(expectedException,
                 () -> validator.apply(promo, today, subtotal));
     }
 
@@ -84,10 +85,10 @@ class PromoCodeApplyTest {
         BigDecimal subtotal = new BigDecimal("500.00");
 
         return Stream.of(
-                Arguments.of("promo=null", null, TODAY, subtotal),
-                Arguments.of("today=null", promo, null, subtotal),
-                Arguments.of("subtotal=null", promo, TODAY, null),
-                Arguments.of("subtotal=-0.01", promo, TODAY, new BigDecimal("-0.01"))
+                Arguments.of("promo=null", null, TODAY, subtotal, NullPointerException.class),
+                Arguments.of("today=null", promo, null, subtotal, NullPointerException.class),
+                Arguments.of("subtotal=null", promo, TODAY, null, NullPointerException.class),
+                Arguments.of("subtotal=-0.01", promo, TODAY, new BigDecimal("-0.01"), IllegalArgumentException.class)
         );
     }
 }

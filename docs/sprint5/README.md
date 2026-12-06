@@ -44,6 +44,8 @@ UI-тести виконуються на https://practicesoftwaretesting.com/.
 
 Наявність `BUILD FAILURE` через невдалі тестові перевірки не обов'язково означає помилку компіляції - причиною можуть бути виявлені дефекти.
 
+Для TC-005 виконано повторний запуск через Selenium WebDriver 06.12.2026 після виправлення автотесту. Результат `LoginTest`: 2 Passed, 0 Failed, 0 Errors (`BUILD SUCCESS`). Лог повторного запуску: [`selenium-login-retest.log`](selenium-login-retest.log).
+
 ## Що всередині
 
 Пакет `ua.kpi.tzyapz.shopline`:

@@ -1,0 +1,50 @@
+╰─ mvn test -DexcludedGroups=none -Dtest=LoginTest
+[INFO] Scanning for projects...
+[INFO]
+[INFO] -------------------< ua.kpi.tzyapz:shopline-module >--------------------
+[INFO] Building ТЗЯПЗ · «ШопЛайн» — модуль бізнес-логіки (кошик, знижки, промокоди), v1 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Loaded 24774 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO]
+[INFO] --- resources:3.5.0:resources (default-resources) @ shopline-module ---
+[INFO] skip non existing resourceDirectory /home/moow1x/KPI/3/TZYAPZ/ShopLine_FB46/docs/sprint4/src/main/resources
+[INFO]
+[INFO] --- compiler:3.13.0:compile (default-compile) @ shopline-module ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO]
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ shopline-module ---
+[INFO] skip non existing resourceDirectory /home/moow1x/KPI/3/TZYAPZ/ShopLine_FB46/docs/sprint4/src/test/resources
+[INFO]
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ shopline-module ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 12 source files with javac [debug release 17] to target/test-classes
+[INFO]
+[INFO] --- surefire:3.2.5:test (default-test) @ shopline-module ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO]
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running ua.kpi.tzyapz.shopline.ui.LoginTest
+Dec 06, 2026 4:33:06 PM org.openqa.selenium.devtools.CdpVersionFinder findNearestMatch
+WARNING: Unable to find CDP implementation matching 158
+Dec 06, 2026 4:33:06 PM org.openqa.selenium.chromium.ChromiumDriver lambda$new$5
+WARNING: Unable to find version of CDP to use for 158.0.8127.107. You may need to include a dependency on a specific version of the CDP using something similar to `org.seleniumhq.selenium:selenium-devtools-v86:4.21.0` where the version ("v86") matches the version of the chromium-based browser you're using and the version number of the artifact is the same as Selenium's.
+Dec 06, 2026 4:33:18 PM org.openqa.selenium.devtools.CdpVersionFinder findNearestMatch
+WARNING: Unable to find CDP implementation matching 158
+Dec 06, 2026 4:33:18 PM org.openqa.selenium.chromium.ChromiumDriver lambda$new$5
+WARNING: Unable to find version of CDP to use for 158.0.8127.107. You may need to include a dependency on a specific version of the CDP using something similar to `org.seleniumhq.selenium:selenium-devtools-v86:4.21.0` where the version ("v86") matches the version of the chromium-based browser you're using and the version number of the artifact is the same as Selenium's.
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 36.94 s -- in ua.kpi.tzyapz.shopline.ui.LoginTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  51.892 s
+[INFO] Finished at: 2026-12-06T16:33:34+02:00
+[INFO] ------------------------------------------------------------------------

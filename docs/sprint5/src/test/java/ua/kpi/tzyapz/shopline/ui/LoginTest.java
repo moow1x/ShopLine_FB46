@@ -1,5 +1,6 @@
 package ua.kpi.tzyapz.shopline.ui;
 
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
@@ -40,7 +41,14 @@ class LoginTest extends BaseUiTest {
                 () -> assertTrue(navMenu.isDisplayed())
         );
 
-        navMenu.click();
+        wait.until(d -> {
+            List<WebElement> signOut = d.findElements(NAV_SIGN_OUT);
+            if (!signOut.isEmpty() && signOut.get(0).isDisplayed()) {
+                return true;
+            }
+            d.findElement(NAV_MENU).click();
+            return false;
+        });
         wait.until(ExpectedConditions.elementToBeClickable(NAV_SIGN_OUT)).click();
 
         WebElement signInLink = wait.until(ExpectedConditions.visibilityOfElementLocated(NAV_SIGN_IN));

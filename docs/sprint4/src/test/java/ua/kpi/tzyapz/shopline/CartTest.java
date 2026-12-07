@@ -48,6 +48,7 @@ class CartTest {
         );
     }
 
+    // Issue #2: у v1 addItem приймає кількість 100.
     @DisplayName("BL-10: недопустиме додавання відхилено, стан кошика збережено")
     @ParameterizedTest(name = "{0}")
     @MethodSource("invalidAddArguments")
@@ -73,6 +74,7 @@ class CartTest {
         );
     }
 
+    // Issue #3: у v1 повторне додавання замінює кількість у рядку.
     @Test
     @DisplayName("BL-20: повторне додавання одного SKU об’єднує 2 і 3 одиниці в один рядок")
     void sameSkuIncreasesQuantity() {
@@ -86,6 +88,7 @@ class CartTest {
         );
     }
 
+    // Issue #3: у v1 кількості не додаються, а сумарний ліміт не перевіряється.
     @DisplayName("BL-20: гранична сумарна кількість одного SKU")
     @ParameterizedTest(name = "{0} + {1}: кінцева кількість {2}, очікуємо виняток={3}")
     @CsvSource({"97, 1, 98, false", "98, 1, 99, false", "98, 2, 98, true"})

@@ -25,7 +25,7 @@ class CheckoutTest extends BaseUiTest {
     private static final By PROCEED_STEP_3 = By.cssSelector("[data-test='proceed-3']");
     private static final By STREET_INPUT = By.cssSelector("[data-test='street']");
 
-    // Червоний тест: відтворює Issue #11 (після Login на кроці 2 немає автоматичного переходу на Billing Address)
+    // Issue #11: після Login на кроці 2 немає автоматичного переходу на Billing Address
     @Test
     @DisplayName("TC-019 / F-110, F-20: оформлення замовлення — вхід під час Checkout (крок 2)")
     void loginDuringCheckoutRedirectsToBillingAddress() {

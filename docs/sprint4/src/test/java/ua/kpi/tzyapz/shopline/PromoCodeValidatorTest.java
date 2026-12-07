@@ -50,6 +50,8 @@ class PromoCodeValidatorTest {
         );
     }
 
+
+    // Issue #6: промокод у день закінчення терміну дії (today == expiresAt) має бути дійсним
     @ParameterizedTest(name = "BL-70: дата закінчення today + {0} дн. -> valid={1}")
     @CsvSource({
             "-1, false",
@@ -71,6 +73,7 @@ class PromoCodeValidatorTest {
         );
     }
 
+    // Issue #7: використаний одноразовий промокод (singleUse=true, used=true) має відхилятися
     @ParameterizedTest(name = "BL-70: singleUse={0}, used={1} -> valid={2}")
     @CsvSource({
             "true, false, true",

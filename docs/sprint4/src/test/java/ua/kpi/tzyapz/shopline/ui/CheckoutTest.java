@@ -6,13 +6,12 @@ import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
 
 class CheckoutTest extends BaseUiTest {
 
-    private static final String SAFE_CUSTOMER_EMAIL = "customer2@practicesoftwaretesting.com";
+    // Адаптація (див. ui-scenarios.md): customer@ заблокований на демо ("Account locked, too many failed attempts")
+    private static final String ACCOUNT_EMAIL = "customer2@practicesoftwaretesting.com";
 
     private static final By COMBINATION_PLIERS = By.xpath(
             "//*[@data-test='product-name' and normalize-space(.)='Combination Pliers']");
@@ -23,12 +22,12 @@ class CheckoutTest extends BaseUiTest {
     private static final By EMAIL_INPUT = By.cssSelector("[data-test='email']");
     private static final By PASSWORD_INPUT = By.cssSelector("[data-test='password']");
     private static final By LOGIN_SUBMIT = By.cssSelector("[data-test='login-submit']");
-    private static final By PROCEED_STEP_2 = By.cssSelector("[data-test='proceed-2']");
     private static final By PROCEED_STEP_3 = By.cssSelector("[data-test='proceed-3']");
     private static final By STREET_INPUT = By.cssSelector("[data-test='street']");
 
+    // Червоний тест: відтворює Issue #11 (після Login на кроці 2 немає автоматичного переходу на Billing Address)
     @Test
-    @DisplayName("TC-019 / F-110, F-20: вхід під час Checkout (крок 2) і перехід на Billing Address")
+    @DisplayName("TC-019 / F-110, F-20: оформлення замовлення — вхід під час Checkout (крок 2)")
     void loginDuringCheckoutRedirectsToBillingAddress() {
         driver.get(BASE_URL);
 
@@ -39,24 +38,14 @@ class CheckoutTest extends BaseUiTest {
         wait.until(ExpectedConditions.elementToBeClickable(NAV_CART)).click();
         wait.until(ExpectedConditions.elementToBeClickable(PROCEED_STEP_1)).click();
 
-        wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT)).sendKeys(SAFE_CUSTOMER_EMAIL);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT)).sendKeys(ACCOUNT_EMAIL);
         driver.findElement(PASSWORD_INPUT).sendKeys(CUSTOMER_PASSWORD);
         driver.findElement(LOGIN_SUBMIT).click();
 
-        wait.until(ExpectedConditions.or(
-                ExpectedConditions.visibilityOfElementLocated(PROCEED_STEP_2),
-                ExpectedConditions.visibilityOfElementLocated(PROCEED_STEP_3)
-        ));
-
-        List<WebElement> proceedStep2 = driver.findElements(PROCEED_STEP_2);
-        if (!proceedStep2.isEmpty() && proceedStep2.get(0).isDisplayed()) {
-            wait.until(ExpectedConditions.elementToBeClickable(PROCEED_STEP_2)).click();
-        }
-
-        WebElement proceedStep3 = wait.until(ExpectedConditions.visibilityOfElementLocated(PROCEED_STEP_3));
         WebElement streetInput = wait.until(ExpectedConditions.visibilityOfElementLocated(STREET_INPUT));
+        WebElement proceedStep3 = wait.until(ExpectedConditions.visibilityOfElementLocated(PROCEED_STEP_3));
 
-        assertAll("Перехід на крок 3 (Billing Address)",
+        assertAll("Перехід на крок 3 (Billing Address) одразу після Login",
                 () -> assertTrue(streetInput.isDisplayed(), "Форма Billing Address не відображається"),
                 () -> assertTrue(proceedStep3.isDisplayed(), "Кнопка переходу з кроку 3 не відображається")
         );

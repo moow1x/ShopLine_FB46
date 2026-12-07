@@ -51,6 +51,9 @@ class CatalogTest {
     @Test
     @DisplayName("TC-009 / F-50: фільтрація каталогу за категорією Hand Tools")
     void filterProductsByHandToolsCategory() {
+        List<String> initialCatalog = visibleProductNames();
+        WebElement initialDocument = driver.findElement(By.tagName("html"));
+
         WebElement handTools = wait.until(ExpectedConditions.elementToBeClickable(HAND_TOOLS));
         handTools.click();
 
@@ -59,26 +62,37 @@ class CatalogTest {
                 By.cssSelector(".spinner-border, [data-test='loading-spinner']")));
         List<String> results = wait.until(d -> {
             List<String> names = visibleProductNames();
-            return names.isEmpty() ? null : names;
+            boolean containsExpectedProduct = names.contains("Combination Pliers");
+            boolean productsFilteredOut = initialCatalog.stream().anyMatch(name -> !names.contains(name));
+            return containsExpectedProduct && productsFilteredOut ? names : null;
         });
 
-        assertAll("Фільтрація Hand Tools",
+        assertAll("TC-009: фільтрація Hand Tools",
                 () -> assertTrue(handToolsCheckbox().isSelected(), "Категорія Hand Tools не вибрана"),
-                () -> assertFalse(results.isEmpty(), "Після фільтрації немає товарів")
+                () -> assertTrue(results.contains("Combination Pliers"),
+                        "Після фільтрації немає Combination Pliers"),
+                () -> assertTrue(initialCatalog.stream().anyMatch(name -> !results.contains(name)),
+                        "Фільтр не приховав жодного товару початкового каталогу"),
+                () -> assertDoesNotThrow(() -> initialDocument.getTagName(),
+                        "Під час фільтрації відбулося повне перезавантаження сторінки")
         );
     }
 
     @Test
     @DisplayName("TC-010 / F-60: пошук PliErs без урахування регістру")
     void searchProductsCaseInsensitively() {
-        WebElement search = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.cssSelector("[data-test='search-query']")));
+        List<String> initialCatalog = visibleProductNames();
+        By searchQuery = By.cssSelector("[data-test='search-query']");
+        By searchCaption = By.cssSelector("[data-test='search-caption']");
+
+        WebElement search = wait.until(ExpectedConditions.visibilityOfElementLocated(searchQuery));
         search.clear();
         search.sendKeys("PliErs");
         wait.until(ExpectedConditions.elementToBeClickable(
                 By.cssSelector("[data-test='search-submit']"))).click();
 
-        wait.until(d -> d.findElement(By.tagName("body")).getText().contains("Searched for: PliErs"));
+        wait.until(ExpectedConditions.textToBePresentInElementLocated(
+                searchCaption, "Searched for: PliErs"));
         List<String> results = wait.until(d -> {
             List<String> names = visibleProductNames();
             return !names.isEmpty()
@@ -86,11 +100,29 @@ class CatalogTest {
                     ? names : null;
         });
 
-        assertAll("Пошук PliErs",
-                () -> assertFalse(results.isEmpty(), "Пошук не повернув товарів"),
+        assertAll("TC-010: пошук PliErs",
+                () -> assertTrue(results.contains("Combination Pliers"),
+                        "Пошук не повернув Combination Pliers"),
                 () -> assertTrue(results.stream().allMatch(
                         name -> name.toLowerCase(Locale.ROOT).contains("pliers")),
                         "У результатах є товар без pliers у назві")
+        );
+
+        // Крок 5 кейсу С3: натиснути X і перевірити відновлення каталогу.
+        wait.until(ExpectedConditions.elementToBeClickable(
+                By.cssSelector("[data-test='search-reset']"))).click();
+        wait.until(ExpectedConditions.invisibilityOfElementLocated(searchCaption));
+        List<String> restoredCatalog = wait.until(d -> {
+            String query = d.findElement(searchQuery).getAttribute("value");
+            List<String> names = visibleProductNames();
+            return "".equals(query) && names.equals(initialCatalog) ? names : null;
+        });
+
+        assertAll("TC-010: очищення пошуку",
+                () -> assertEquals("", driver.findElement(searchQuery).getAttribute("value"),
+                        "Поле пошуку не очищено"),
+                () -> assertEquals(initialCatalog, restoredCatalog,
+                        "Після очищення не відновився початковий каталог")
         );
     }
 

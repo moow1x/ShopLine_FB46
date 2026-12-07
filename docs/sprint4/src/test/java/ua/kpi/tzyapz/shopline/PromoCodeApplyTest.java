@@ -52,6 +52,7 @@ class PromoCodeApplyTest {
         assertEquals(new BigDecimal("120.00"), actual);
     }
 
+    // Issue #7: v1 не відхиляє повторне використання одноразового промокоду.
     @ParameterizedTest(name = "expiry offset={0}, singleUse={1}, used={2}")
     @DisplayName("M19 | BL-80: непридатний код відхиляється з причиною")
     @CsvSource({"-1, false, false, термін дії", "1, true, true, використ"})
@@ -85,9 +86,9 @@ class PromoCodeApplyTest {
         BigDecimal subtotal = new BigDecimal("500.00");
 
         return Stream.of(
-                Arguments.of("promo=null", null, TODAY, subtotal, NullPointerException.class),
-                Arguments.of("today=null", promo, null, subtotal, NullPointerException.class),
-                Arguments.of("subtotal=null", promo, TODAY, null, NullPointerException.class),
+                Arguments.of("promo=null", null, TODAY, subtotal, IllegalArgumentException.class),
+                Arguments.of("today=null", promo, null, subtotal, IllegalArgumentException.class),
+                Arguments.of("subtotal=null", promo, TODAY, null, IllegalArgumentException.class),
                 Arguments.of("subtotal=-0.01", promo, TODAY, new BigDecimal("-0.01"), IllegalArgumentException.class)
         );
     }

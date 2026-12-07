@@ -1,0 +1,31 @@
+﻿ID	BL	Issue	Перевірка	Очікувано	v1	Статус v1	v2	Статус v2	Зміна
+R01	BL-10	#2	Додати 99 одиниць	99	99	PASS	99	PASS	Стабільно
+R02	BL-10	#2	Додати 100 одиниць	IllegalArgumentException	100	FAIL	IllegalArgumentException	PASS	Виправлено
+R03	BL-40	#2	Змінити кількість з 1 на 100	IllegalArgumentException | qty=1	Прийнято | qty=100	FAIL	IllegalArgumentException | qty=1	PASS	Виправлено
+R04	BL-20	#3	Додати 2, потім 3 того самого SKU	5 | rows=1	3 | rows=1	FAIL	5 | rows=1	PASS	Виправлено
+R05	BL-20	#3	Додати 98, потім 1 того самого SKU	99 | rows=1	1 | rows=1	FAIL	99 | rows=1	PASS	Виправлено
+R06	BL-20	#3	Додати 98, потім 2 того самого SKU	IllegalArgumentException | qty=98	Прийнято | qty=2	FAIL	IllegalArgumentException | qty=98	PASS	Виправлено
+R07	BL-10	—	Додати 0 одиниць	IllegalArgumentException	IllegalArgumentException	PASS	IllegalArgumentException	PASS	Стабільно
+R08	BL-40	—	Видалити наявний SKU	0 | 0.00	0 | 0.00	PASS	0 | 0.00	PASS	Стабільно
+R09	BL-40	—	Змінити кількість відсутнього SKU	NoSuchElementException	NoSuchElementException	PASS	NoSuchElementException	PASS	Стабільно
+R10	BL-50	—	Ставка знижки при 1999.99	0	0	PASS	0	PASS	Стабільно
+R11	BL-50	—	Ставка знижки при 2000.00	5	5	PASS	5	PASS	Стабільно
+R12	BL-50	#4	Ставка знижки при 4999.99	5	5	PASS	5	PASS	Стабільно
+R13	BL-50	#4	Ставка знижки при 5000.00	10	5	FAIL	10	PASS	Виправлено
+R14	BL-50	#4	Ставка знижки при 5000.01	10	10	PASS	10	PASS	Стабільно
+R15	BL-50	—	Ставка знижки при 9999.99	10	10	PASS	10	PASS	Стабільно
+R16	BL-50	—	Ставка знижки при 10000.00	15	15	PASS	15	PASS	Стабільно
+R17	BL-05 / BL-50	#5	Знижка 5% від 2333.30	116.67	116.66	FAIL	116.66	FAIL	Дефект лишився
+R18	BL-60	—	Доставка при сумі 1499.99	120.00	120.00	PASS	120.00	PASS	Стабільно
+R19	BL-60	—	Доставка при сумі 1500.00	0.00	0.00	PASS	120.00	FAIL	Регресія
+R20	BL-60	—	Доставка при сумі 1500.01	0.00	0.00	PASS	0.00	PASS	Стабільно
+R21	BL-60	—	Від’ємна сума після знижки	IllegalArgumentException	IllegalArgumentException	PASS	IllegalArgumentException	PASS	Стабільно
+R22	BL-70	#6	Промокод у день закінчення	true	false	FAIL	false	FAIL	Дефект лишився
+R23	BL-70	#6	Промокод за день до закінчення	true	true	PASS	true	PASS	Стабільно
+R24	BL-70	#6	Промокод за день після закінчення	false	false	PASS	false	PASS	Стабільно
+R25	BL-70	#7	Використаний одноразовий промокод	false	true	FAIL	false	PASS	Виправлено
+R26	BL-70	#7	Невикористаний одноразовий промокод	true	true	PASS	true	PASS	Стабільно
+R27	BL-70	#7	Використаний багаторазовий промокод	true	true	PASS	true	PASS	Стабільно
+R28	BL-80	—	Застосувати 10% до 123.45	12.35	12.35	PASS	12.35	PASS	Стабільно
+R29	BL-80	#7	Застосувати використаний одноразовий код	IllegalArgumentException	10.00	FAIL	IllegalArgumentException	PASS	Виправлено
+R30	BL-80	—	Застосувати фіксовану знижку 25.50	25.50	25.50	PASS	25.50	PASS	Стабільно

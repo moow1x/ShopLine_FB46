@@ -1,0 +1,72 @@
+﻿Клас	Метод і набір даних	v1	v2	Деталі v1	Деталі v2
+CartTest	addItemAcceptsValidValues(int, String, String, String)[1]	Passed	Passed	—	—
+CartTest	addItemAcceptsValidValues(int, String, String, String)[2]	Passed	Passed	—	—
+CartTest	addItemAcceptsValidValues(int, String, String, String)[3]	Passed	Passed	—	—
+CartTest	addItemAcceptsValidValues(int, String, String, String)[4]	Passed	Passed	—	—
+CartTest	addItemRejectsInvalidArguments(String, String, BigDecimal, int)[1]	Passed	Passed	—	—
+CartTest	addItemRejectsInvalidArguments(String, String, BigDecimal, int)[2]	Failed	Passed	Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.	—
+CartTest	addItemRejectsInvalidArguments(String, String, BigDecimal, int)[3]	Passed	Passed	—	—
+CartTest	addItemRejectsInvalidArguments(String, String, BigDecimal, int)[4]	Passed	Passed	—	—
+CartTest	addItemRejectsInvalidArguments(String, String, BigDecimal, int)[5]	Passed	Passed	—	—
+CartTest	addItemRejectsInvalidArguments(String, String, BigDecimal, int)[6]	Passed	Passed	—	—
+CartTest	addItemRejectsInvalidArguments(String, String, BigDecimal, int)[7]	Passed	Passed	—	—
+CartTest	addItemRejectsInvalidArguments(String, String, BigDecimal, int)[8]	Passed	Passed	—	—
+CartTest	changeQtyOutOfRangeIsRejected(int)[1]	Passed	Passed	—	—
+CartTest	changeQtyOutOfRangeIsRejected(int)[2]	Passed	Passed	—	—
+CartTest	changeQtyOutOfRangeIsRejected(int)[3]	Failed	Passed	Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.	—
+CartTest	changeQtyWithinRangeIsApplied(int, String)[1]	Passed	Passed	—	—
+CartTest	changeQtyWithinRangeIsApplied(int, String)[2]	Passed	Passed	—	—
+CartTest	changeQtyWithinRangeIsApplied(int, String)[3]	Passed	Passed	—	—
+CartTest	changeQtyWithinRangeIsApplied(int, String)[4]	Passed	Passed	—	—
+CartTest	operationsOnMissingSkuThrowNoSuchElement	Passed	Passed	—	—
+CartTest	removingLastItemLeavesEmptyCart	Passed	Passed	—	—
+CartTest	sameSkuIncreasesQuantity	Failed	Passed	Multiple Failures (1 failure) org.opentest4j.AssertionFailedError: expected: <5> but was: <3>	—
+CartTest	sameSkuOverLimitIsRejected(int, int, int, boolean)[1]	Failed	Passed	Multiple Failures (1 failure) org.opentest4j.AssertionFailedError: expected: <98> but was: <1>	—
+CartTest	sameSkuOverLimitIsRejected(int, int, int, boolean)[2]	Failed	Passed	Multiple Failures (1 failure) org.opentest4j.AssertionFailedError: expected: <99> but was: <1>	—
+CartTest	sameSkuOverLimitIsRejected(int, int, int, boolean)[3]	Failed	Passed	Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.	—
+CartTest	subtotalAndItemCountSumAllLines	Passed	Passed	—	—
+DiscountCalculatorTest	calculatorRejectsInvalidSubtotal	Passed	Passed	—	—
+DiscountCalculatorTest	shippingFeeAtThreshold(String, String)[1]	Passed	Passed	—	—
+DiscountCalculatorTest	shippingFeeAtThreshold(String, String)[2]	Passed	Failed	—	expected: <0.00> but was: <120.00>
+DiscountCalculatorTest	shippingFeeAtThreshold(String, String)[3]	Passed	Passed	—	—
+DiscountCalculatorTest	volumeDiscountPercentAtBoundaries(String, int)[1]	Passed	Passed	—	—
+DiscountCalculatorTest	volumeDiscountPercentAtBoundaries(String, int)[2]	Passed	Passed	—	—
+DiscountCalculatorTest	volumeDiscountPercentAtBoundaries(String, int)[3]	Passed	Passed	—	—
+DiscountCalculatorTest	volumeDiscountPercentAtBoundaries(String, int)[4]	Passed	Passed	—	—
+DiscountCalculatorTest	volumeDiscountPercentAtBoundaries(String, int)[5]	Failed	Passed	expected: <10> but was: <5>	—
+DiscountCalculatorTest	volumeDiscountPercentAtBoundaries(String, int)[6]	Passed	Passed	—	—
+DiscountCalculatorTest	volumeDiscountPercentAtBoundaries(String, int)[7]	Passed	Passed	—	—
+DiscountCalculatorTest	volumeDiscountPercentAtBoundaries(String, int)[8]	Passed	Passed	—	—
+DiscountCalculatorTest	volumeDiscountPercentAtBoundaries(String, int)[9]	Passed	Passed	—	—
+DiscountCalculatorTest	volumeDiscountUsesHighestTierAndHalfUp(String, String)[1]	Failed	Failed	expected: <116.67> but was: <116.66>	expected: <116.67> but was: <116.66>
+DiscountCalculatorTest	volumeDiscountUsesHighestTierAndHalfUp(String, String)[2]	Passed	Passed	—	—
+PromoCodeApplyTest	applyFixedDiscount	Passed	Passed	—	—
+PromoCodeApplyTest	applyPercentWithHalfUp(String, String, String)[1]	Passed	Passed	—	—
+PromoCodeApplyTest	applyPercentWithHalfUp(String, String, String)[2]	Passed	Passed	—	—
+PromoCodeApplyTest	applyRejectsInvalidArguments(String, PromoCode, LocalDate, BigDecimal, Class)[1]	Failed	Failed	Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.NullPointerException>	Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.NullPointerException>
+PromoCodeApplyTest	applyRejectsInvalidArguments(String, PromoCode, LocalDate, BigDecimal, Class)[2]	Failed	Failed	Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.NullPointerException>	Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.NullPointerException>
+PromoCodeApplyTest	applyRejectsInvalidArguments(String, PromoCode, LocalDate, BigDecimal, Class)[3]	Failed	Failed	Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.NullPointerException>	Unexpected exception type thrown, expected: <java.lang.IllegalArgumentException> but was: <java.lang.NullPointerException>
+PromoCodeApplyTest	applyRejectsInvalidArguments(String, PromoCode, LocalDate, BigDecimal, Class)[4]	Failed	Failed	Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.	Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.
+PromoCodeApplyTest	applyRejectsInvalidPromoWithReason(int, boolean, boolean, String)[1]	Passed	Passed	—	—
+PromoCodeApplyTest	applyRejectsInvalidPromoWithReason(int, boolean, boolean, String)[2]	Failed	Passed	Expected java.lang.IllegalArgumentException to be thrown, but nothing was thrown.	—
+PromoCodeValidatorTest	validateCodeFormatAndLength(String, boolean)[1]	Passed	Passed	—	—
+PromoCodeValidatorTest	validateCodeFormatAndLength(String, boolean)[2]	Passed	Passed	—	—
+PromoCodeValidatorTest	validateCodeFormatAndLength(String, boolean)[3]	Passed	Passed	—	—
+PromoCodeValidatorTest	validateCodeFormatAndLength(String, boolean)[4]	Passed	Passed	—	—
+PromoCodeValidatorTest	validateCodeFormatAndLength(String, boolean)[5]	Passed	Passed	—	—
+PromoCodeValidatorTest	validateCodeFormatAndLength(String, boolean)[6]	Passed	Passed	—	—
+PromoCodeValidatorTest	validateExpirationDateBoundaries(long, boolean)[1]	Passed	Passed	—	—
+PromoCodeValidatorTest	validateExpirationDateBoundaries(long, boolean)[2]	Failed	Failed	Multiple Failures (2 failures) org.opentest4j.AssertionFailedError: expected: <true> but was: <false> org.opentest4j.AssertionFailedError: expected: <true> but was: <false>	Multiple Failures (2 failures) org.opentest4j.AssertionFailedError: expected: <true> but was: <false> org.opentest4j.AssertionFailedError: expected: <true> but was: <false>
+PromoCodeValidatorTest	validateExpirationDateBoundaries(long, boolean)[3]	Passed	Passed	—	—
+PromoCodeValidatorTest	validatePercentAndFixedBoundaries(Type, String, boolean)[1]	Passed	Passed	—	—
+PromoCodeValidatorTest	validatePercentAndFixedBoundaries(Type, String, boolean)[2]	Passed	Passed	—	—
+PromoCodeValidatorTest	validatePercentAndFixedBoundaries(Type, String, boolean)[3]	Passed	Passed	—	—
+PromoCodeValidatorTest	validatePercentAndFixedBoundaries(Type, String, boolean)[4]	Passed	Passed	—	—
+PromoCodeValidatorTest	validatePercentAndFixedBoundaries(Type, String, boolean)[5]	Passed	Passed	—	—
+PromoCodeValidatorTest	validatePercentAndFixedBoundaries(Type, String, boolean)[6]	Passed	Passed	—	—
+PromoCodeValidatorTest	validatePercentAndFixedBoundaries(Type, String, boolean)[7]	Passed	Passed	—	—
+PromoCodeValidatorTest	validatePercentAndFixedBoundaries(Type, String, boolean)[8]	Passed	Passed	—	—
+PromoCodeValidatorTest	validateSingleUseFlag(boolean, boolean, boolean)[1]	Passed	Passed	—	—
+PromoCodeValidatorTest	validateSingleUseFlag(boolean, boolean, boolean)[2]	Failed	Passed	Multiple Failures (2 failures) org.opentest4j.AssertionFailedError: expected: <false> but was: <true> org.opentest4j.AssertionFailedError: expected: <false> but was: <true>	—
+PromoCodeValidatorTest	validateSingleUseFlag(boolean, boolean, boolean)[3]	Passed	Passed	—	—
+PromoCodeValidatorTest	validateSingleUseFlag(boolean, boolean, boolean)[4]	Passed	Passed	—	—

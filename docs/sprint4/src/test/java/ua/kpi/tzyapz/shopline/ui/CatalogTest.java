@@ -26,6 +26,7 @@ class CatalogTest {
     private static final String BASE_URL = "https://practicesoftwaretesting.com/";
     private static final By PRODUCT_NAMES = By.cssSelector("[data-test='product-name']");
     private static final By HAND_TOOLS = By.xpath("//label[contains(normalize-space(.), 'Hand Tools')]");
+    private static final By POWER_TOOLS = By.xpath("//label[contains(normalize-space(.), 'Power Tools')]");
 
     private WebDriver driver;
     private WebDriverWait wait;
@@ -51,28 +52,43 @@ class CatalogTest {
     @Test
     @DisplayName("TC-009 / F-50: фільтрація каталогу за категорією Hand Tools")
     void filterProductsByHandToolsCategory() {
-        List<String> initialCatalog = visibleProductNames();
         WebElement initialDocument = driver.findElement(By.tagName("html"));
 
-        WebElement handTools = wait.until(ExpectedConditions.elementToBeClickable(HAND_TOOLS));
-        handTools.click();
+        // Контрольна перевірка: отримуємо товар із іншої категорії.
+        wait.until(ExpectedConditions.elementToBeClickable(POWER_TOOLS)).click();
+        wait.until(d -> categoryCheckbox(POWER_TOOLS).isSelected());
+        List<String> powerToolsProducts = wait.until(d -> {
+            List<String> names = visibleProductNames();
+            // Не беремо стару видачу, поки застосовується Power Tools.
+            return names.isEmpty() || names.contains("Combination Pliers") ? null : names;
+        });
+        assertFalse(powerToolsProducts.isEmpty(), "У категорії Power Tools немає контрольних товарів");
+        String otherCategoryProduct = powerToolsProducts.get(0);
 
-        wait.until(d -> handToolsCheckbox().isSelected());
+        // Повертаємо фільтри в початковий стан.
+        wait.until(ExpectedConditions.elementToBeClickable(POWER_TOOLS)).click();
+        wait.until(d -> !categoryCheckbox(POWER_TOOLS).isSelected());
+        wait.until(d -> visibleProductNames().contains("Combination Pliers"));
+
+        // Виконуємо дії з TC-009: обираємо Hand Tools.
+        wait.until(ExpectedConditions.elementToBeClickable(HAND_TOOLS)).click();
+        wait.until(d -> categoryCheckbox(HAND_TOOLS).isSelected());
         wait.until(ExpectedConditions.invisibilityOfElementLocated(
                 By.cssSelector(".spinner-border, [data-test='loading-spinner']")));
+
         List<String> results = wait.until(d -> {
             List<String> names = visibleProductNames();
-            boolean containsExpectedProduct = names.contains("Combination Pliers");
-            boolean productsFilteredOut = initialCatalog.stream().anyMatch(name -> !names.contains(name));
-            return containsExpectedProduct && productsFilteredOut ? names : null;
+            return names.contains("Combination Pliers")
+                    && !names.contains(otherCategoryProduct) ? names : null;
         });
 
         assertAll("TC-009: фільтрація Hand Tools",
-                () -> assertTrue(handToolsCheckbox().isSelected(), "Категорія Hand Tools не вибрана"),
+                () -> assertTrue(categoryCheckbox(HAND_TOOLS).isSelected(),
+                        "Категорія Hand Tools не вибрана"),
                 () -> assertTrue(results.contains("Combination Pliers"),
                         "Після фільтрації немає Combination Pliers"),
-                () -> assertTrue(initialCatalog.stream().anyMatch(name -> !results.contains(name)),
-                        "Фільтр не приховав жодного товару початкового каталогу"),
+                () -> assertFalse(results.contains(otherCategoryProduct),
+                        "У видачі залишився товар іншої категорії: " + otherCategoryProduct),
                 () -> assertDoesNotThrow(() -> initialDocument.getTagName(),
                         "Під час фільтрації відбулося повне перезавантаження сторінки")
         );
@@ -126,8 +142,8 @@ class CatalogTest {
         );
     }
 
-    private WebElement handToolsCheckbox() {
-        WebElement label = driver.findElement(HAND_TOOLS);
+    private WebElement categoryCheckbox(By categoryLabel) {
+        WebElement label = driver.findElement(categoryLabel);
         String id = label.getAttribute("for");
         if (id != null && !id.isBlank()) {
             return driver.findElement(By.id(id));

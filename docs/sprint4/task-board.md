@@ -17,7 +17,7 @@
 | 8 | Автоматизувати фільтрацію та пошук, TC-009/010 | Артем Марченко (ТА) | Демо − 3 дні | [CatalogTest.java](src/test/java/ua/kpi/tzyapz/shopline/ui/CatalogTest.java) |
 | 9 | Автоматизувати вхід, вихід і Checkout, TC-005/006/019 | Єгор Якимчук (ІТ) | Демо − 3 дні | [LoginTest.java](src/test/java/ua/kpi/tzyapz/shopline/ui/LoginTest.java), [CheckoutTest.java](src/test/java/ua/kpi/tzyapz/shopline/ui/CheckoutTest.java), [Selenium IDE](selenium-ide/shopline.side) |
 | 10 | Оновити трасованість BL і сценаріїв С3 | Артем Марченко (ТА) | Демо − 1 день | [Матриця BL](docs/coverage-matrix.md), [UI-сценарії](docs/ui-scenarios.md) |
-| 11 | Зареєструвати дефекти модуля й пов’язати їх із тестами | Артем Марченко (ТА) | Демо − 1 день | [Дефекти в досьє](docs/automation-dossier.md#дефекти-модуля-v1), [ED-29](docs/module-defect-ed29.md) підготовлено до реєстрації |
+| 11 | Зареєструвати дефекти модуля й пов’язати їх із тестами | Артем Марченко (ТА) | Демо − 1 день | [Дефекти в досьє](docs/automation-dossier.md#дефекти-модуля-v1), [ED-29 (Issue #13)](https://github.com/moow1x/ShopLine_FB46/issues/13) зареєстровано; контракт для null потребує підтвердження |
 | 12 | Координувати рецензування тестових класів колегами | **Олександр Сидоров (СМ)** | Демо − 2 дні | [Журнал code review](docs/code-review.md). Очікуються підтвердження рецензентів |
 | 13 | Відтворити збірку й прогін з чистого клона | Євгеній Черватюк (АО) | Демо − 1 день | [Протокол відтворення](docs/reproduction-protocol.md), [аудит](docs/audit-sprint4.md) |
 | 14 | Звести прогін, досьє та матеріали демонстрації | Валентин Петренко (КТ) | Демо − 1 день | [Surefire](docs/surefire-summary.md), [досьє](docs/automation-dossier.md) |

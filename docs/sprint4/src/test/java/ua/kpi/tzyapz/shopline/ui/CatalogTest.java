@@ -15,6 +15,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -27,6 +28,7 @@ class CatalogTest {
     private static final By PRODUCT_NAMES = By.cssSelector("[data-test='product-name']");
     private static final By HAND_TOOLS = By.xpath("//label[contains(normalize-space(.), 'Hand Tools')]");
     private static final By POWER_TOOLS = By.xpath("//label[contains(normalize-space(.), 'Power Tools')]");
+    private static final By OTHER = By.xpath("//label[contains(normalize-space(.), 'Other')]");
 
     private WebDriver driver;
     private WebDriverWait wait;
@@ -50,36 +52,35 @@ class CatalogTest {
     }
 
     @Test
-    @DisplayName("TC-009 / F-50: фільтрація каталогу за категорією Hand Tools")
+    @DisplayName("TC-009 / F-50: фільтрація Hand Tools залишає Combination Pliers і прибирає інші категорії")
     void filterProductsByHandToolsCategory() {
         WebElement initialDocument = driver.findElement(By.tagName("html"));
+        List<String> initialCatalog = visibleProductNames();
 
-        // Контрольна перевірка: отримуємо товар із іншої категорії.
-        wait.until(ExpectedConditions.elementToBeClickable(POWER_TOOLS)).click();
-        wait.until(d -> categoryCheckbox(POWER_TOOLS).isSelected());
-        List<String> powerToolsProducts = wait.until(d -> {
-            List<String> names = visibleProductNames();
-            // Не беремо стару видачу, поки застосовується Power Tools.
-            return names.isEmpty() || names.contains("Combination Pliers") ? null : names;
-        });
-        assertFalse(powerToolsProducts.isEmpty(), "У категорії Power Tools немає контрольних товарів");
-        String otherCategoryProduct = powerToolsProducts.get(0);
+        // Беремо контрольні товари з двох інших категорій.
+        List<String> powerToolsProducts = captureProductsForCategory(POWER_TOOLS, initialCatalog);
+        clearCategoryFilter(POWER_TOOLS, initialCatalog);
 
-        // Повертаємо фільтри в початковий стан.
-        wait.until(ExpectedConditions.elementToBeClickable(POWER_TOOLS)).click();
-        wait.until(d -> !categoryCheckbox(POWER_TOOLS).isSelected());
-        wait.until(d -> visibleProductNames().contains("Combination Pliers"));
+        List<String> otherProducts = captureProductsForCategory(OTHER, initialCatalog);
+        clearCategoryFilter(OTHER, initialCatalog);
 
-        // Виконуємо дії з TC-009: обираємо Hand Tools.
+        List<String> productsFromOtherCategories = new ArrayList<>();
+        productsFromOtherCategories.addAll(powerToolsProducts);
+        productsFromOtherCategories.addAll(otherProducts);
+
+        assertFalse(productsFromOtherCategories.isEmpty(),
+                "Не знайдено контрольних товарів у категоріях Power Tools та Other");
+
+        // Дії за TC-009: вибрати Hand Tools і дочекатися оновлення видачі.
         wait.until(ExpectedConditions.elementToBeClickable(HAND_TOOLS)).click();
         wait.until(d -> categoryCheckbox(HAND_TOOLS).isSelected());
-        wait.until(ExpectedConditions.invisibilityOfElementLocated(
-                By.cssSelector(".spinner-border, [data-test='loading-spinner']")));
 
         List<String> results = wait.until(d -> {
             List<String> names = visibleProductNames();
-            return names.contains("Combination Pliers")
-                    && !names.contains(otherCategoryProduct) ? names : null;
+            boolean containsRequiredProduct = names.contains("Combination Pliers");
+            boolean excludesOtherCategories = productsFromOtherCategories.stream()
+                    .noneMatch(names::contains);
+            return containsRequiredProduct && excludesOtherCategories ? names : null;
         });
 
         assertAll("TC-009: фільтрація Hand Tools",
@@ -87,15 +88,15 @@ class CatalogTest {
                         "Категорія Hand Tools не вибрана"),
                 () -> assertTrue(results.contains("Combination Pliers"),
                         "Після фільтрації немає Combination Pliers"),
-                () -> assertFalse(results.contains(otherCategoryProduct),
-                        "У видачі залишився товар іншої категорії: " + otherCategoryProduct),
-                () -> assertDoesNotThrow(() -> initialDocument.getTagName(),
+                () -> assertTrue(productsFromOtherCategories.stream().noneMatch(results::contains),
+                        "У видачі залишився товар із Power Tools або Other"),
+                () -> assertDoesNotThrow(initialDocument::getTagName,
                         "Під час фільтрації відбулося повне перезавантаження сторінки")
         );
     }
 
     @Test
-    @DisplayName("TC-010 / F-60: пошук PliErs без урахування регістру")
+    @DisplayName("TC-010 / F-60: пошук PliErs без урахування регістру та очищення пошуку")
     void searchProductsCaseInsensitively() {
         List<String> initialCatalog = visibleProductNames();
         By searchQuery = By.cssSelector("[data-test='search-query']");
@@ -140,6 +141,25 @@ class CatalogTest {
                 () -> assertEquals(initialCatalog, restoredCatalog,
                         "Після очищення не відновився початковий каталог")
         );
+    }
+
+    private List<String> captureProductsForCategory(By categoryLabel, List<String> initialCatalog) {
+        wait.until(ExpectedConditions.elementToBeClickable(categoryLabel)).click();
+        wait.until(d -> categoryCheckbox(categoryLabel).isSelected());
+
+        List<String> products = wait.until(d -> {
+            List<String> names = visibleProductNames();
+            return !names.isEmpty() && !names.equals(initialCatalog) ? names : null;
+        });
+
+        assertFalse(products.isEmpty(), "Категорія не повернула товарів: " + categoryLabel);
+        return products;
+    }
+
+    private void clearCategoryFilter(By categoryLabel, List<String> initialCatalog) {
+        wait.until(ExpectedConditions.elementToBeClickable(categoryLabel)).click();
+        wait.until(d -> !categoryCheckbox(categoryLabel).isSelected());
+        wait.until(d -> visibleProductNames().equals(initialCatalog));
     }
 
     private WebElement categoryCheckbox(By categoryLabel) {

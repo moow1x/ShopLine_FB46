@@ -2,7 +2,28 @@
 
 Робочий каталог Maven-проєкту — `docs/sprint4`. Surefire зберігає XML/TXT у `target/surefire-reports/`. У колонці Tests run кожен набір аргументів параметризованого тесту рахується як окремий запуск. Для нормативу спринту одиницею підрахунку є тестовий метод.
 
-## Підтверджені прогони Maven Surefire
+## Контрольний прогін після правок
+
+<!-- BEGIN SPRINT4 RUNS -->
+**Дата:** 07.12.2026, 23:38 EET. **Ревізія набору С4:** [`c6d3e92`](https://github.com/moow1x/ShopLine_FB46/tree/c6d3e92d079248ad75179d031fb5b2a155503a65/docs/sprint4). **Середовище:** Debian 13, JDK 17.0.21.1, Maven 3.9.11, Surefire 3.2.5. Джерела — [результати контрольного прогону](../../sprint5/regression-results.md#незмінний-набір-junit) і [таблиця результатів кожного виклику](../../sprint5/evidence-kt/junit-control.tsv).
+
+| Набір | Команда | Tests run | Passed | Failures | Errors | Skipped |
+|---|---|---:|---:|---:|---:|---:|
+| Unit v1 | `mvn clean test` | **71** | **56** | **15** | **0** | **0** |
+
+| Юніт-клас | Запусків | Passed | Failures |
+|---|---:|---:|---:|
+| `CartTest` | 26 | 20 | 6 |
+| `DiscountCalculatorTest` | 15 | 13 | 2 |
+| `PromoCodeValidatorTest` | 21 | 19 | 2 |
+| `PromoCodeApplyTest` | 9 | 4 | 5 |
+
+У контрольному прогоні відтворено ті самі 15 невдалих наборів аргументів, що й на аудиторській ревізії. Деталі та ID наведено [нижче](#падіння-на-аудиторській-ревізії). Для M20[1–3] на `c6d3e92` тест знову очікує `IllegalArgumentException` за SRS. Модуль v1 фактично кидає `NullPointerException`. M20[4] за від’ємної суми відтворює [#10](https://github.com/moow1x/ShopLine_FB46/issues/10).
+
+Контрольний прогін охоплював лише Unit. Після змін у `CatalogTest`, `LoginTest` і `CheckoutTest` потрібен звіт повного UI-набору з SHA. [Раніший ретест LoginTest](../../sprint5/selenium-login-retest.log) зафіксував 2 успішні запуски окремого класу. Виправлений TC-019 перевіряє Billing Address одразу після Login. Відомий дефект [#11](https://github.com/moow1x/ShopLine_FB46/issues/11) підтверджено ручним сценарієм, а результат автоматичного запуску виправленого тесту поки не зафіксовано.
+<!-- END SPRINT4 RUNS -->
+
+## Аудиторські прогони Maven Surefire
 
 **Дата аудиту:** 04.12.2026. **Ревізія прогонів:** [`befe883a0475d13b31c4a3808a5881721404d8ee`](https://github.com/moow1x/ShopLine_FB46/commit/befe883a0475d13b31c4a3808a5881721404d8ee). Джерела — [протокол відтворення](reproduction-protocol.md), [журнали та XML Codespaces](audit-evidence/audit-results.tar.gz), [журнали та XML Kali Linux](audit-evidence/audit-kali.tar.gz).
 
@@ -29,12 +50,6 @@
 | BL-80 | `PromoCodeApplyTest.applyRejectsInvalidArguments`, `subtotal = -0.01` | Очікувався `IllegalArgumentException`. Винятку не було. | 1 | [#10](https://github.com/moow1x/ShopLine_FB46/issues/10). Звіт додано в С5, він описує відтворення на v1 і v2. |
 | BL-70 / BL-80, ED-29 | `PromoCodeApplyTest.applyRejectsInvalidArguments`, `promo`, `today` або `subtotal` дорівнює `null` | На аудиторській ревізії очікувався `IllegalArgumentException`, фактично отримано `NullPointerException` у трьох наборах. | 3 | Окремого Issue для `null` у перевіреному трекері немає. #10 стосується від’ємної суми. |
 | | **Разом** | | **15** | |
-
-## Підсумковий командний прогін
-
-<!-- BEGIN SPRINT4 RUNS -->
-Підсумковий прогін після інтеграції правок за рев’ю ще не зафіксовано. Наведені вище результати належать `befe883`. Після аудиту змінювалися очікування M20 і код браузерних перевірок каталогу. Для підсумкового протоколу необхідні фактична дата, SHA зібраного набору, команди запуску та звіти Surefire.
-<!-- END SPRINT4 RUNS -->
 
 ## Ранні перевірки
 

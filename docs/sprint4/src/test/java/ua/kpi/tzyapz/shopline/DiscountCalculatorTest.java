@@ -22,7 +22,9 @@ class DiscountCalculatorTest {
         calculator = new DiscountCalculator();
     }
 
-    @ParameterizedTest(name = "BL-50: {0} грн -> {1}%")
+    // Issue #4: у v1 для subtotal=5000.00 повертається 5% замість очікуваних 10%.
+    @ParameterizedTest(name = "M09 [{index}] BL-50: {0} грн -> {1}%")
+    @DisplayName("M09 | BL-50: порогові значення об'ємної знижки")
     @CsvSource({
             "1999.99, 0",
             "2000.00, 5",
@@ -45,7 +47,9 @@ class DiscountCalculatorTest {
         assertEquals(expectedPercent, actualPercent);
     }
 
-    @ParameterizedTest(name = "BL-50: знижка для {0} грн = {1} грн")
+    // Issue #5: у v1 116.6665 округлюється до 116.66 замість 116.67 за HALF_UP.
+    @ParameterizedTest(name = "M10 [{index}] BL-50: знижка для {0} грн = {1} грн")
+    @DisplayName("M10 | BL-05, BL-50: найвищий рівень знижки та округлення HALF_UP")
     @CsvSource({
             "2333.33, 116.67",
             "10000.00, 1500.00"
@@ -62,7 +66,8 @@ class DiscountCalculatorTest {
         assertEquals(expected, actualDiscount);
     }
 
-    @ParameterizedTest(name = "BL-60: доставка для {0} грн = {1} грн")
+    @ParameterizedTest(name = "M11 [{index}] BL-60: доставка для {0} грн = {1} грн")
+    @DisplayName("M11 | BL-60: поріг безкоштовної доставки після знижки")
     @CsvSource({
             "1499.99, 120.00",
             "1500.00, 0.00",
@@ -81,7 +86,7 @@ class DiscountCalculatorTest {
     }
 
     @Test
-    @DisplayName("BL-50, BL-60: від'ємні суми викликають IllegalArgumentException")
+    @DisplayName("M12 | BL-50, BL-60: від'ємні суми викликають IllegalArgumentException")
     void calculatorRejectsInvalidSubtotal() {
         // Arrange
         BigDecimal negativeSubtotal = new BigDecimal("-0.01");

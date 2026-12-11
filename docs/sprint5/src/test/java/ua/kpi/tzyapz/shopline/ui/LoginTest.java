@@ -1,4 +1,3 @@
-
 package ua.kpi.tzyapz.shopline.ui;
 
 import org.junit.jupiter.api.DisplayName;

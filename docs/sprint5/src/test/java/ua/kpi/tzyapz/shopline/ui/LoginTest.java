@@ -45,7 +45,8 @@ class LoginTest extends BaseUiTest {
     @DisplayName("TC-005 / F-20: успішний вхід і вихід покупця")
     void successfulLoginAndLogout() {
 
-        // 1. Відкриття сторінки авторизації
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+
         driver.get(LOGIN_URL);
 
         wait.until(
@@ -55,10 +56,13 @@ class LoginTest extends BaseUiTest {
         driver.findElement(PASSWORD_INPUT)
                 .sendKeys(CUSTOMER_PASSWORD);
 
-        driver.findElement(LOGIN_SUBMIT).click();
+        wait.until(
+                ExpectedConditions.elementToBeClickable(LOGIN_SUBMIT)
+        ).click();
 
-        // 2. Перевірка успішної авторизації
-        wait.until(ExpectedConditions.urlContains("/account"));
+        wait.until(
+                ExpectedConditions.urlContains("/account")
+        );
 
         WebElement title = wait.until(
                 ExpectedConditions.visibilityOfElementLocated(PAGE_TITLE)
@@ -69,17 +73,21 @@ class LoginTest extends BaseUiTest {
         );
 
         assertAll("Успішний вхід",
-                () -> assertEquals("My account", title.getText().trim()),
+                () -> assertEquals(
+                        "My account",
+                        title.getText().trim()
+                ),
                 () -> assertTrue(navMenu.isDisplayed())
         );
 
         System.out.println("[LOGIN] Successful login");
-        System.out.println("[LOGIN] Current URL: " + driver.getCurrentUrl());
+        System.out.println("[LOGIN] Current URL: "
+                + driver.getCurrentUrl());
 
-        // 3. Відкриття спадного меню
-        JavascriptExecutor js = (JavascriptExecutor) driver;
-
-        js.executeScript("arguments[0].click();", navMenu);
+        js.executeScript(
+                "arguments[0].click();",
+                navMenu
+        );
 
         wait.until(
                 ExpectedConditions.attributeToBe(
@@ -91,64 +99,88 @@ class LoginTest extends BaseUiTest {
 
         System.out.println("[LOGOUT] Dropdown menu opened");
 
-        // 4. Натискання Sign out
         WebElement signOut = wait.until(
                 ExpectedConditions.elementToBeClickable(NAV_SIGN_OUT)
         );
 
-        signOut.click();
+        assertEquals(
+                "Sign out",
+                signOut.getText().trim(),
+                "Знайдений елемент має бути кнопкою Sign out"
+        );
 
-        System.out.println("[LOGOUT] Sign out clicked");
+        System.out.println("[LOGOUT] Element: "
+                + signOut.getAttribute("outerHTML"));
 
-        // 5. Очікування переходу на сторінку авторизації
+        js.executeScript(
+                "arguments[0].click();",
+                signOut
+        );
+
+        System.out.println(
+                "[LOGOUT] Sign out clicked via JavaScript"
+        );
+
         try {
-            wait.until(ExpectedConditions.urlContains("/auth/login"));
 
             wait.until(
-                    ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT)
+                    ExpectedConditions.urlContains("/auth/login")
             );
 
             wait.until(
-                    ExpectedConditions.visibilityOfElementLocated(PASSWORD_INPUT)
+                    ExpectedConditions.visibilityOfElementLocated(
+                            EMAIL_INPUT
+                    )
             );
 
             wait.until(
-                    ExpectedConditions.visibilityOfElementLocated(LOGIN_SUBMIT)
+                    ExpectedConditions.visibilityOfElementLocated(
+                            PASSWORD_INPUT
+                    )
             );
 
             wait.until(
-                    ExpectedConditions.invisibilityOfElementLocated(NAV_MENU)
+                    ExpectedConditions.visibilityOfElementLocated(
+                            LOGIN_SUBMIT
+                    )
+            );
+
+            wait.until(
+                    ExpectedConditions.invisibilityOfElementLocated(
+                            NAV_MENU
+                    )
             );
 
         } catch (TimeoutException e) {
+
             System.out.println(
-                    "[LOGOUT ERROR] Current URL: " + driver.getCurrentUrl()
+                    "[LOGOUT ERROR] Current URL: "
+                            + driver.getCurrentUrl()
             );
+
             throw e;
         }
 
-        // 6. Перевірка успішного виходу
+        // 7. Перевірка успішного виходу
         assertAll("Успішний вихід",
                 () -> assertTrue(
                         driver.getCurrentUrl().contains("/auth/login"),
                         "Після виходу має відкритися сторінка авторизації"
                 ),
                 () -> assertTrue(
-                        driver.findElement(EMAIL_INPUT).isDisplayed(),
-                        "Поле Email має бути видимим"
+                        driver.findElement(EMAIL_INPUT).isDisplayed()
                 ),
                 () -> assertTrue(
-                        driver.findElement(PASSWORD_INPUT).isDisplayed(),
-                        "Поле Password має бути видимим"
+                        driver.findElement(PASSWORD_INPUT).isDisplayed()
                 ),
                 () -> assertTrue(
-                        driver.findElement(LOGIN_SUBMIT).isDisplayed(),
-                        "Кнопка Login має бути видимою"
+                        driver.findElement(LOGIN_SUBMIT).isDisplayed()
                 )
         );
 
         System.out.println("[LOGOUT] Successful logout");
-        System.out.println("[LOGOUT] Current URL: " + driver.getCurrentUrl());
+        System.out.println("[LOGOUT] Current URL: "
+                + driver.getCurrentUrl());
     }
 
     @Test

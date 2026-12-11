@@ -1,8 +1,10 @@
+
 package ua.kpi.tzyapz.shopline.ui;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
@@ -11,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class LoginTest extends BaseUiTest {
 
     private static final String LOGIN_URL = BASE_URL + "auth/login";
-    // Адаптація (див. ui-scenarios.md): customer@ заблокований на демо ("Account locked, too many failed attempts")
     private static final String ACCOUNT_EMAIL = "customer2@practicesoftwaretesting.com";
     private static final String ACCOUNT_USER_NAME = "Jack Howe";
 
@@ -29,27 +30,56 @@ class LoginTest extends BaseUiTest {
     void successfulLoginAndLogout() {
         driver.get(LOGIN_URL);
 
-        wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT)).sendKeys(ACCOUNT_EMAIL);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT))
+                .sendKeys(ACCOUNT_EMAIL);
+
         driver.findElement(PASSWORD_INPUT).sendKeys(CUSTOMER_PASSWORD);
         driver.findElement(LOGIN_SUBMIT).click();
 
         wait.until(ExpectedConditions.urlContains("/account"));
-        WebElement title = wait.until(ExpectedConditions.visibilityOfElementLocated(PAGE_TITLE));
-        WebElement navMenu = wait.until(ExpectedConditions.elementToBeClickable(NAV_MENU));
+
+        WebElement title = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(PAGE_TITLE)
+        );
+
+        WebElement navMenu = wait.until(
+                ExpectedConditions.elementToBeClickable(NAV_MENU)
+        );
 
         assertAll("Успішний вхід",
-                () -> assertTrue(driver.getCurrentUrl().contains("/account"), "Очікувався перехід на /account"),
+                () -> assertTrue(
+                        driver.getCurrentUrl().contains("/account"),
+                        "Очікувався перехід на /account"
+                ),
                 () -> assertEquals("My account", title.getText().trim()),
                 () -> assertTrue(navMenu.isDisplayed()),
                 () -> assertEquals(ACCOUNT_USER_NAME, navMenu.getText().trim())
         );
 
-        navMenu.click();
-        WebElement signOut = wait.until(ExpectedConditions.visibilityOfElementLocated(NAV_SIGN_OUT));
+        ((JavascriptExecutor) driver).executeScript(
+                "document.querySelector('[data-test=\"nav-menu\"]').click();"
+        );
+
+        wait.until(
+                ExpectedConditions.attributeToBe(
+                        NAV_MENU, "aria-expanded", "true"
+                )
+        );
+
+        WebElement signOut = wait.until(
+                ExpectedConditions.elementToBeClickable(NAV_SIGN_OUT)
+        );
+
         signOut.click();
 
-        WebElement signInLink = wait.until(ExpectedConditions.visibilityOfElementLocated(NAV_SIGN_IN));
-        assertTrue(signInLink.isDisplayed(), "Після виходу має з'явитися пункт Sign in");
+        WebElement signInLink = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(NAV_SIGN_IN)
+        );
+
+        assertTrue(
+                signInLink.isDisplayed(),
+                "Після виходу має з'явитися пункт Sign in"
+        );
     }
 
     @Test
@@ -57,16 +87,29 @@ class LoginTest extends BaseUiTest {
     void loginWithInvalidPasswordShowsError() {
         driver.get(LOGIN_URL);
 
-        wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT)).sendKeys(ACCOUNT_EMAIL);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT))
+                .sendKeys(ACCOUNT_EMAIL);
+
         driver.findElement(PASSWORD_INPUT).sendKeys("wrongpass123");
         driver.findElement(LOGIN_SUBMIT).click();
 
-        WebElement error = wait.until(ExpectedConditions.visibilityOfElementLocated(LOGIN_ERROR));
+        WebElement error = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(LOGIN_ERROR)
+        );
 
         assertAll("Невірні облікові дані",
-                () -> assertTrue(driver.getCurrentUrl().contains("/auth/login"), "Переходу зі сторінки входу не має бути"),
-                () -> assertTrue(driver.findElement(LOGIN_SUBMIT).isDisplayed(), "Форма входу має залишитися на екрані"),
-                () -> assertEquals("Invalid email or password", error.getText().trim())
+                () -> assertTrue(
+                        driver.getCurrentUrl().contains("/auth/login"),
+                        "Переходу зі сторінки входу не має бути"
+                ),
+                () -> assertTrue(
+                        driver.findElement(LOGIN_SUBMIT).isDisplayed(),
+                        "Форма входу має залишитися на екрані"
+                ),
+                () -> assertEquals(
+                        "Invalid email or password",
+                        error.getText().trim()
+                )
         );
     }
 }

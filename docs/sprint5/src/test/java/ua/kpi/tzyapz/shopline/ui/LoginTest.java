@@ -1,11 +1,22 @@
-
 package ua.kpi.tzyapz.shopline.ui;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
+import org.openqa.selenium.OutputType;
+import org.openqa.selenium.TakesScreenshot;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.time.Duration;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -44,15 +55,50 @@ class LoginTest extends BaseUiTest {
                 () -> assertEquals(ACCOUNT_USER_NAME, navMenu.getText().trim())
         );
 
-        boolean signOutVisible = driver.findElements(NAV_SIGN_OUT).stream()
-                .anyMatch(WebElement::isDisplayed);
-        if (!signOutVisible) {
-            navMenu.click();
+        new Actions(driver).moveToElement(navMenu).perform();
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(2))
+                    .until(ExpectedConditions.visibilityOfElementLocated(NAV_SIGN_OUT));
+        } catch (TimeoutException ignored) {
+            wait.until(ExpectedConditions.elementToBeClickable(NAV_MENU)).click();
         }
-        wait.until(ExpectedConditions.elementToBeClickable(NAV_SIGN_OUT)).click();
+
+        try {
+            wait.until(ExpectedConditions.elementToBeClickable(NAV_SIGN_OUT)).click();
+        } catch (TimeoutException ex) {
+            printNavigationDiagnostics();
+            saveScreenshot();
+            throw ex; // Не приховуємо справжню помилку тесту.
+        }
 
         WebElement signInLink = wait.until(ExpectedConditions.visibilityOfElementLocated(NAV_SIGN_IN));
         assertTrue(signInLink.isDisplayed(), "Після виходу має з'явитися пункт Sign in");
+    }
+
+    private void printNavigationDiagnostics() {
+        System.err.println("[TC-005] Sign out not clickable. URL: " + driver.getCurrentUrl());
+        List<WebElement> signOutElements = driver.findElements(NAV_SIGN_OUT);
+        System.err.println("[TC-005] [data-test='nav-sign-out'] count: " + signOutElements.size());
+        for (WebElement item : signOutElements) {
+            System.err.println("[TC-005] sign out: displayed=" + item.isDisplayed()
+                    + ", enabled=" + item.isEnabled() + ", HTML=" + item.getAttribute("outerHTML"));
+        }
+        for (WebElement item : driver.findElements(By.cssSelector("[data-test^='nav-']"))) {
+            System.err.println("[TC-005] nav: data-test=" + item.getAttribute("data-test")
+                    + ", text=" + item.getText() + ", displayed=" + item.isDisplayed());
+        }
+    }
+
+    private void saveScreenshot() {
+        try {
+            Path dir = Path.of("evidence-it", "selenium-login-fixed", "diagnostics");
+            Files.createDirectories(dir);
+            Files.copy(((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE).toPath(),
+                    dir.resolve("TC-005-sign-out.png"), StandardCopyOption.REPLACE_EXISTING);
+            System.err.println("[TC-005] screenshot: " + dir.resolve("TC-005-sign-out.png"));
+        } catch (IOException ex) {
+            System.err.println("[TC-005] Could not save screenshot: " + ex.getMessage());
+        }
     }
 
     @Test

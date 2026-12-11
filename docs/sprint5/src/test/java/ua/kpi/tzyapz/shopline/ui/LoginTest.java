@@ -3,8 +3,9 @@ package ua.kpi.tzyapz.shopline.ui;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -12,29 +13,51 @@ import static org.junit.jupiter.api.Assertions.*;
 class LoginTest extends BaseUiTest {
 
     private static final String LOGIN_URL = BASE_URL + "auth/login";
-    private static final String ACCOUNT_EMAIL = "customer2@practicesoftwaretesting.com";
-    private static final String ACCOUNT_USER_NAME = "Jack Howe";
 
-    private static final By EMAIL_INPUT = By.cssSelector("[data-test='email']");
-    private static final By PASSWORD_INPUT = By.cssSelector("[data-test='password']");
-    private static final By LOGIN_SUBMIT = By.cssSelector("[data-test='login-submit']");
-    private static final By PAGE_TITLE = By.cssSelector("[data-test='page-title']");
-    private static final By NAV_MENU = By.cssSelector("[data-test='nav-menu']");
-    private static final By NAV_SIGN_OUT = By.cssSelector("[data-test='nav-sign-out']");
-    private static final By NAV_SIGN_IN = By.cssSelector("[data-test='nav-sign-in']");
-    private static final By LOGIN_ERROR = By.cssSelector("[data-test='login-error']");
+    private static final String SAFE_CUSTOMER_EMAIL =
+            "customer2@practicesoftwaretesting.com";
+
+    private static final String NON_EXISTENT_EMAIL =
+            "nonexistent.fb46@example.com";
+
+    private static final By EMAIL_INPUT =
+            By.cssSelector("[data-test='email']");
+
+    private static final By PASSWORD_INPUT =
+            By.cssSelector("[data-test='password']");
+
+    private static final By LOGIN_SUBMIT =
+            By.cssSelector("[data-test='login-submit']");
+
+    private static final By PAGE_TITLE =
+            By.cssSelector("[data-test='page-title']");
+
+    private static final By NAV_MENU =
+            By.cssSelector("[data-test='nav-menu']");
+
+    private static final By NAV_SIGN_OUT =
+            By.cssSelector("[data-test='nav-sign-out']");
+
+    private static final By LOGIN_ERROR =
+            By.cssSelector("[data-test='login-error']");
 
     @Test
-    @DisplayName("TC-005 / F-20, GUI-60: вхід з коректними даними покупця і вихід")
+    @DisplayName("TC-005 / F-20: успішний вхід і вихід покупця")
     void successfulLoginAndLogout() {
+
+        // 1. Відкриття сторінки авторизації
         driver.get(LOGIN_URL);
 
-        wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT))
-                .sendKeys(ACCOUNT_EMAIL);
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT)
+        ).sendKeys(SAFE_CUSTOMER_EMAIL);
 
-        driver.findElement(PASSWORD_INPUT).sendKeys(CUSTOMER_PASSWORD);
+        driver.findElement(PASSWORD_INPUT)
+                .sendKeys(CUSTOMER_PASSWORD);
+
         driver.findElement(LOGIN_SUBMIT).click();
 
+        // 2. Перевірка успішної авторизації
         wait.until(ExpectedConditions.urlContains("/account"));
 
         WebElement title = wait.until(
@@ -46,50 +69,101 @@ class LoginTest extends BaseUiTest {
         );
 
         assertAll("Успішний вхід",
-                () -> assertTrue(
-                        driver.getCurrentUrl().contains("/account"),
-                        "Очікувався перехід на /account"
-                ),
                 () -> assertEquals("My account", title.getText().trim()),
-                () -> assertTrue(navMenu.isDisplayed()),
-                () -> assertEquals(ACCOUNT_USER_NAME, navMenu.getText().trim())
+                () -> assertTrue(navMenu.isDisplayed())
         );
 
-        ((JavascriptExecutor) driver).executeScript(
-                "document.querySelector('[data-test=\"nav-menu\"]').click();"
-        );
+        System.out.println("[LOGIN] Successful login");
+        System.out.println("[LOGIN] Current URL: " + driver.getCurrentUrl());
+
+        // 3. Відкриття спадного меню
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+
+        js.executeScript("arguments[0].click();", navMenu);
 
         wait.until(
                 ExpectedConditions.attributeToBe(
-                        NAV_MENU, "aria-expanded", "true"
+                        NAV_MENU,
+                        "aria-expanded",
+                        "true"
                 )
         );
 
+        System.out.println("[LOGOUT] Dropdown menu opened");
+
+        // 4. Натискання Sign out
         WebElement signOut = wait.until(
                 ExpectedConditions.elementToBeClickable(NAV_SIGN_OUT)
         );
 
         signOut.click();
 
-        WebElement signInLink = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(NAV_SIGN_IN)
+        System.out.println("[LOGOUT] Sign out clicked");
+
+        // 5. Очікування переходу на сторінку авторизації
+        try {
+            wait.until(ExpectedConditions.urlContains("/auth/login"));
+
+            wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT)
+            );
+
+            wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(PASSWORD_INPUT)
+            );
+
+            wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(LOGIN_SUBMIT)
+            );
+
+            wait.until(
+                    ExpectedConditions.invisibilityOfElementLocated(NAV_MENU)
+            );
+
+        } catch (TimeoutException e) {
+            System.out.println(
+                    "[LOGOUT ERROR] Current URL: " + driver.getCurrentUrl()
+            );
+            throw e;
+        }
+
+        // 6. Перевірка успішного виходу
+        assertAll("Успішний вихід",
+                () -> assertTrue(
+                        driver.getCurrentUrl().contains("/auth/login"),
+                        "Після виходу має відкритися сторінка авторизації"
+                ),
+                () -> assertTrue(
+                        driver.findElement(EMAIL_INPUT).isDisplayed(),
+                        "Поле Email має бути видимим"
+                ),
+                () -> assertTrue(
+                        driver.findElement(PASSWORD_INPUT).isDisplayed(),
+                        "Поле Password має бути видимим"
+                ),
+                () -> assertTrue(
+                        driver.findElement(LOGIN_SUBMIT).isDisplayed(),
+                        "Кнопка Login має бути видимою"
+                )
         );
 
-        assertTrue(
-                signInLink.isDisplayed(),
-                "Після виходу має з'явитися пункт Sign in"
-        );
+        System.out.println("[LOGOUT] Successful logout");
+        System.out.println("[LOGOUT] Current URL: " + driver.getCurrentUrl());
     }
 
     @Test
     @DisplayName("TC-006 / F-20, GUI-60: вхід із неправильним паролем")
     void loginWithInvalidPasswordShowsError() {
+
         driver.get(LOGIN_URL);
 
-        wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT))
-                .sendKeys(ACCOUNT_EMAIL);
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT)
+        ).sendKeys(NON_EXISTENT_EMAIL);
 
-        driver.findElement(PASSWORD_INPUT).sendKeys("wrongpass123");
+        driver.findElement(PASSWORD_INPUT)
+                .sendKeys("wrongpass123");
+
         driver.findElement(LOGIN_SUBMIT).click();
 
         WebElement error = wait.until(

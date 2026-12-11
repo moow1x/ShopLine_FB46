@@ -1,6 +1,6 @@
+
 package ua.kpi.tzyapz.shopline.ui;
 
-import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.By;
@@ -12,7 +12,6 @@ import static org.junit.jupiter.api.Assertions.*;
 class LoginTest extends BaseUiTest {
 
     private static final String LOGIN_URL = BASE_URL + "auth/login";
-    // Адаптація (див. ui-scenarios.md): customer@ заблокований на демо ("Account locked, too many failed attempts")
     private static final String ACCOUNT_EMAIL = "customer2@practicesoftwaretesting.com";
     private static final String ACCOUNT_USER_NAME = "Jack Howe";
 
@@ -45,14 +44,11 @@ class LoginTest extends BaseUiTest {
                 () -> assertEquals(ACCOUNT_USER_NAME, navMenu.getText().trim())
         );
 
-        wait.until(d -> {
-            List<WebElement> signOut = d.findElements(NAV_SIGN_OUT);
-            if (!signOut.isEmpty() && signOut.get(0).isDisplayed()) {
-                return true;
-            }
-            d.findElement(NAV_MENU).click();
-            return false;
-        });
+        boolean signOutVisible = driver.findElements(NAV_SIGN_OUT).stream()
+                .anyMatch(WebElement::isDisplayed);
+        if (!signOutVisible) {
+            navMenu.click();
+        }
         wait.until(ExpectedConditions.elementToBeClickable(NAV_SIGN_OUT)).click();
 
         WebElement signInLink = wait.until(ExpectedConditions.visibilityOfElementLocated(NAV_SIGN_IN));
